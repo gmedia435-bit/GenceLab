@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 60" width="280" height="60">
+  <defs>
+    <!-- The font to match the clean geometric sans-serif -->
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600&amp;display=swap');
+      .logo-text {
+        font-family: 'Inter', -apple-system, sans-serif;
+        font-size: 40px;
+        fill: #0F1635;
+      }
+      .gence-style {
+        font-weight: 500;
+        letter-spacing: -1px;
+      }
+      .lab-style {
+        font-weight: 500;
+        letter-spacing: -0.5px;
+      }
+    </style>
+    
+    <!-- Mask for the horizontal wave cut through 'gence' -->
+    <mask id="slice-mask">
+      <!-- Everything white stays -->
+      <rect x="0" y="0" width="280" height="60" fill="#ffffff" />
+      <!-- The wave cut line (black hides it, creating the slice) -->
+      <!-- A smooth wave path across the 'gence' part (approx x: 10 to 160, y around 32-36) -->
+      <path d="M 5 32 C 45 30, 85 36, 160 32 L 160 35 C 85 39, 45 33, 5 35 Z" fill="#000000" />
+    </mask>
+  </defs>
+
+  <!-- 'gence' with the slice mask applied -->
+  <text x="10" y="44" class="logo-text gence-style" mask="url(#slice-mask)">gence</text>
+  
+  <!-- 'lab' unmodified -->
+  <text x="162" y="44" class="logo-text lab-style">lab</text>
+</svg>
