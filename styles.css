@@ -409,12 +409,6 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
   overflow: hidden;
 }
 
-/* Warm ambient glow — top right */
-.hero__glow {
-  position: absolute;
-  top: -80px;
-  right: -120px;
-  width: 680px;
 /* Algoscale-style dynamic animated gradient background */
 .hero__bg {
   position: absolute;
