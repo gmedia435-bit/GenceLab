@@ -2,6 +2,30 @@
    GENCE LAB — INTERACTIVE SCRIPT
    ============================================================ */
 
+/**
+ * HERO STATS CONFIGURATION
+ * Edit verified numbers or add future verified case studies here.
+ */
+const HERO_CONFIG = {
+  // Speed to lead on reactivated quotes (seconds)
+  speedToLeadSeconds: 60,
+  speedCounterDurationMs: 1400,
+
+  // Performance model: $0 upfront
+  upfrontCost: 0,
+
+  /**
+   * FUTURE VERIFIED CASE STUDY PLACEHOLDER:
+   * When verified client revenue data is available, populate this object:
+   * verifiedCaseStudy: {
+   *   revenueRecoveredThousands: 32, // e.g. $32k
+   *   clientName: "Midwest Storm Solutions",
+   *   days: 30
+   * }
+   */
+  verifiedCaseStudy: null
+};
+
 document.addEventListener('DOMContentLoaded', () => {
 
   // ——————————————————————————————
@@ -57,6 +81,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 120 + i * 140);
   });
 
+  // ——————————————————————————————
+  // 4b. Hero Stats Counter Animation (Fires once, eased, ~1.4s)
+  // ——————————————————————————————
+  const heroStatsEl = document.getElementById('hero-stats');
+  if (heroStatsEl) {
+    let animated = false;
+
+    const animateCounters = () => {
+      if (animated) return;
+      animated = true;
+
+      const numEls = heroStatsEl.querySelectorAll('.hero__stat-num');
+      numEls.forEach(el => {
+        const target = parseInt(el.getAttribute('data-target') || '60', 10);
+        const duration = HERO_CONFIG.speedCounterDurationMs || 1400;
+        const startTime = performance.now();
+
+        // Ease-out cubic animation function
+        const easeOutCubic = t => (--t) * t * t + 1;
+
+        const updateCount = currentTime => {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const easedProgress = easeOutCubic(progress);
+          const currentVal = Math.round(easedProgress * target);
+
+          el.textContent = currentVal;
+
+          if (progress < 1) {
+            requestAnimationFrame(updateCount);
+          } else {
+            el.textContent = target;
+          }
+        };
+
+        requestAnimationFrame(updateCount);
+      });
+    };
+
+    // If hero is already in viewport, trigger after brief entry stagger;
+    // otherwise, trigger via IntersectionObserver
+    const statsObserver = new IntersectionObserver(([entry], obs) => {
+      if (entry.isIntersecting) {
+        // Respect prefers-reduced-motion
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) {
+          heroStatsEl.querySelectorAll('.hero__stat-num').forEach(el => {
+            el.textContent = el.getAttribute('data-target') || '60';
+          });
+        } else {
+          setTimeout(animateCounters, 250);
+        }
+        obs.unobserve(entry.target);
+      }
+    }, { threshold: 0.2 });
+
+    statsObserver.observe(heroStatsEl);
+  }
+
   // ——————————————————————————
   // 5. Hamburger / mobile drawer toggle
   // ——————————————————————————
@@ -109,6 +192,39 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
 
   sections.forEach(sec => sectionObserver.observe(sec));
+
+  // ——————————————————————————
+  // 7. Sticky mobile CTA — show after hero CTA scrolls past
+  // ——————————————————————————
+  const stickyCta = document.getElementById('sticky-cta');
+  const heroCta = document.getElementById('hero-cta');
+  const finalCta = document.getElementById('main-cta');
+
+  if (stickyCta && heroCta) {
+    const stickyObserver = new IntersectionObserver(([entry]) => {
+      // When hero CTA is NOT visible (scrolled past), show sticky bar
+      if (!entry.isIntersecting && window.scrollY > 200) {
+        stickyCta.classList.add('is-visible');
+      } else {
+        stickyCta.classList.remove('is-visible');
+      }
+    }, { threshold: 0 });
+
+    stickyObserver.observe(heroCta);
+
+    // Also hide sticky bar when final CTA is in view to avoid duplicate buttons
+    if (finalCta) {
+      const finalObserver = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          stickyCta.classList.remove('is-visible');
+        } else if (window.scrollY > 300) {
+          stickyCta.classList.add('is-visible');
+        }
+      }, { threshold: 0.1 });
+
+      finalObserver.observe(finalCta);
+    }
+  }
 
 });
 
