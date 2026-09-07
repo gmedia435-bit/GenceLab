@@ -1279,3 +1279,204 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
     box-shadow: var(--shadow-orange-sm);
   }
 }
+
+/* ============================================================
+   FLOATING CTA BANNER TOAST (Algoscale-style)
+   ============================================================ */
+.floating-banner {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translate3d(-50%, 40px, 0);
+  opacity: 0;
+  visibility: hidden;
+  z-index: 180;
+  width: min(840px, calc(100vw - 2rem));
+  pointer-events: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.4s;
+}
+
+.floating-banner.is-visible {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.floating-banner.is-dismissing {
+  transform: translate3d(-50%, 30px, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.floating-banner__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  background: rgba(20, 18, 16, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 0.7rem 0.9rem 0.7rem 1.2rem;
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.45),
+              0 0 0 1px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Orange Pill Badge */
+.floating-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.65rem;
+  background: var(--clr-primary);
+  color: var(--clr-white);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Middle Content */
+.floating-banner__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.floating-banner__title {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--clr-white);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.floating-banner__desc {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+/* Right Actions */
+.floating-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.floating-banner__btn {
+  padding: 0.6rem 1.15rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-orange-sm);
+}
+
+.floating-banner__btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Dismiss Button */
+.floating-banner__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  padding: 0;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+  flex-shrink: 0;
+}
+
+.floating-banner__close:hover,
+.floating-banner__close:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--clr-white);
+  outline: none;
+}
+
+.floating-banner__close:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 2px;
+}
+
+/* Mobile adjustments (≤ 768px): keep compact, above sticky mobile CTA */
+@media (max-width: 768px) {
+  .floating-banner {
+    bottom: calc(68px + 0.6rem); /* Positioned cleanly right above sticky mobile CTA */
+    width: calc(100vw - 1.25rem);
+    max-height: 24vh;
+  }
+
+  .floating-banner__inner {
+    border-radius: var(--radius-lg);
+    padding: 0.75rem 0.85rem;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .floating-banner__content {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .floating-banner__title {
+    font-size: 0.82rem;
+  }
+
+  .floating-banner__desc {
+    display: none; /* Hide secondary line on narrow screens to keep under 25% viewport height */
+  }
+
+  .floating-banner__actions {
+    gap: 0.4rem;
+  }
+
+  .floating-banner__btn {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.76rem;
+  }
+
+  .floating-banner__close {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Respect prefers-reduced-motion: fade only, no transform */
+@media (prefers-reduced-motion: reduce) {
+  .floating-banner {
+    transform: translate3d(-50%, 0, 0) !important;
+    transition: opacity 0.3s ease, visibility 0.3s ease !important;
+  }
+
+  .floating-banner.is-dismissing {
+    transform: translate3d(-50%, 0, 0) !important;
+    opacity: 0;
+  }
+}

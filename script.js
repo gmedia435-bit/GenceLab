@@ -226,5 +226,82 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // ——————————————————————————
+  // 8. Floating CTA Banner Toast (Algoscale-style)
+  //    Fires once per session after 10s of time-on-page.
+  //    Suppressed if dismissed or if visitor converted.
+  // ——————————————————————————
+  const floatingBanner = document.getElementById('floating-banner');
+  const bannerCloseBtn = document.getElementById('floating-banner-close');
+  const bannerCtaBtn   = document.getElementById('floating-banner-cta');
+
+  if (floatingBanner && bannerCloseBtn) {
+    const STORAGE_DISMISSED_KEY = 'gencelab_toast_dismissed';
+    const STORAGE_CONVERTED_KEY = 'gencelab_user_converting';
+
+    // Track clicks on primary booking links so we don't interrupt active conversions
+    const trackConversionClick = () => {
+      try {
+        sessionStorage.setItem(STORAGE_CONVERTED_KEY, 'true');
+      } catch (e) {}
+      dismissBanner();
+    };
+
+    document.querySelectorAll('a[href*="calendly.com"]').forEach(link => {
+      link.addEventListener('click', trackConversionClick);
+    });
+
+    const isDismissed = () => {
+      try {
+        return sessionStorage.getItem(STORAGE_DISMISSED_KEY) === 'true' ||
+               sessionStorage.getItem(STORAGE_CONVERTED_KEY) === 'true';
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const showBanner = () => {
+      if (isDismissed()) return;
+      floatingBanner.classList.remove('is-dismissing');
+      floatingBanner.classList.add('is-visible');
+      floatingBanner.setAttribute('aria-hidden', 'false');
+    };
+
+    const dismissBanner = () => {
+      try {
+        sessionStorage.setItem(STORAGE_DISMISSED_KEY, 'true');
+      } catch (e) {}
+
+      if (floatingBanner.classList.contains('is-visible')) {
+        floatingBanner.classList.remove('is-visible');
+        floatingBanner.classList.add('is-dismissing');
+        floatingBanner.setAttribute('aria-hidden', 'true');
+
+        setTimeout(() => {
+          floatingBanner.classList.remove('is-dismissing');
+        }, 450);
+      }
+    };
+
+    // Close button click
+    bannerCloseBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      dismissBanner();
+    });
+
+    // Keyboard dismiss: Escape key closes the toast
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && floatingBanner.classList.contains('is-visible')) {
+        dismissBanner();
+      }
+    });
+
+    // Fire once after 10 seconds of time-on-page
+    setTimeout(() => {
+      showBanner();
+    }, 10000);
+  }
+
 });
+
 
