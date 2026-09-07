@@ -194,40 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
   sections.forEach(sec => sectionObserver.observe(sec));
 
   // ——————————————————————————
-  // 7. Sticky mobile CTA — show after hero CTA scrolls past
-  // ——————————————————————————
-  const stickyCta = document.getElementById('sticky-cta');
-  const heroCta = document.getElementById('hero-cta');
-  const finalCta = document.getElementById('main-cta');
-
-  if (stickyCta && heroCta) {
-    const stickyObserver = new IntersectionObserver(([entry]) => {
-      // When hero CTA is NOT visible (scrolled past), show sticky bar
-      if (!entry.isIntersecting && window.scrollY > 200) {
-        stickyCta.classList.add('is-visible');
-      } else {
-        stickyCta.classList.remove('is-visible');
-      }
-    }, { threshold: 0 });
-
-    stickyObserver.observe(heroCta);
-
-    // Also hide sticky bar when final CTA is in view to avoid duplicate buttons
-    if (finalCta) {
-      const finalObserver = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) {
-          stickyCta.classList.remove('is-visible');
-        } else if (window.scrollY > 300) {
-          stickyCta.classList.add('is-visible');
-        }
-      }, { threshold: 0.1 });
-
-      finalObserver.observe(finalCta);
-    }
-  }
-
-  // ——————————————————————————
-  // 8. Floating CTA Banner Toast (Algoscale-style)
+  // 7. Floating CTA Banner Toast (Algoscale-style)
   //    Fires once per session after 10s of time-on-page.
   //    Suppressed if dismissed or if visitor converted.
   // ——————————————————————————
